@@ -44,7 +44,7 @@ class Graph:
         return self.vertex_colors.get(vertex)
 
     def is_colored(self):
-        return any(color != None for color in self.vertex_colors.itervalues())
+        return any(color is not None for color in self.vertex_colors.values())
 
     def get_neighbors(self, vertex):
         return self.adjacency_list.get(vertex, [])
