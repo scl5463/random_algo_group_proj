@@ -36,6 +36,8 @@ def gs_npk(n, p, k, q=0.5, colors=None, adversary=probabilistic_man):
     p: rate of edge reversal 0<=p<=1
     k: Number of color classes 0<k<n
     q: prob of include edge in graph 0<=q<=1 (default 0.5)
+    colors: dict of vertex to color class (default None)
+    adversary: function that takes q and returns True/False (default probabilistic_man)
     """
     # setup
     rng = random.Random()
@@ -57,6 +59,8 @@ def gs_b_npk(n, p, k, q=0.5, colors=None, adversary=probabilistic_man):
     p: rate of edge reversal 0<=p<=1
     k: Number of color classes 0<k<n
     q: prob of include edge in graph 0<=q<=1 (default 0.5)
+    colors: dict of vertex to color class (default None)
+    adversary: function that takes q and returns True/False (default probabilistic_man)
     """
     vertices = list(range(n))
 
