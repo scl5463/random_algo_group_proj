@@ -44,7 +44,7 @@ class Graph:
         return self.vertex_colors.get(vertex)
 
     def is_colored(self):
-        return any(color is not None for color in self.vertex_colors.values())
+        return all(color is not None for color in self.vertex_colors.values())
 
     def get_neighbors(self, vertex):
         return self.adjacency_list.get(vertex, [])
@@ -62,6 +62,6 @@ class Graph:
         nx.draw_networkx(
             G,
             pos=nx.spring_layout(G, seed=1),
-            node_color=gcol.get_node_colors(G, self.vertex_colors)
+            node_color=gcol.get_node_colors(G, self.vertex_colors),
         )
         plt.show()
