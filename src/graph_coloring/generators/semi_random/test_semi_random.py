@@ -1,6 +1,6 @@
 from collections import Counter
 
-from adversaries.adversaries import yes_man, no_man
+from graph_coloring.adversaries.adversaries import yes_man, no_man
 from graph_coloring.generators.semi_random.semi_random_graph import gs_npk, gs_b_npk
 
 
