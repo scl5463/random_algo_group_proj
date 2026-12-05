@@ -1,6 +1,6 @@
 from collections import Counter
 
-from adversaries.adversaries import yes_man, no_man, probabilistic_man
+from adversaries.adversaries import yes_man, no_man
 from graph_coloring.generators.semi_random.semi_random_graph import gs_npk, gs_b_npk
 
 
@@ -29,5 +29,40 @@ def test_structure(generator):
     print(generator.__name__, "structure test passed")
 
 
-test_structure(gs_npk)
-test_structure(gs_b_npk)
+def test_partitions():
+    n = 100
+    k = 3
+
+    g1 = gs_npk(n, 0.1, k)
+    g2 = gs_b_npk(n, 0.1, k)
+
+    sizes1 = Counter(g1.vertex_colors.values())
+    sizes2 = Counter(g2.vertex_colors.values())
+
+    print("General partition:", dict(sizes1))
+    print("Balanced partition:", dict(sizes2))
+
+    assert len(sizes2) == k
+    assert max(sizes2.values()) - min(sizes2.values()) <= 1
+
+
+def test_edge_reversal():
+    n = 12
+    k = 3
+
+    assert len(gs_b_npk(n, 0, k, adversary=yes_man).edges) == 48
+
+    assert len(gs_b_npk(n, 1, k, adversary=yes_man).edges) == 0
+
+    assert len(gs_b_npk(n, 0, k, adversary=no_man).edges) == 0
+
+    assert len(gs_b_npk(n, 1, k, adversary=no_man).edges) == 48
+
+    print("Edge reversal tests passed")
+
+
+if __name__ == "__main__":
+    test_structure(gs_npk)
+    test_structure(gs_b_npk)
+    test_partitions()
+    test_edge_reversal()
