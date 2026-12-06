@@ -18,10 +18,10 @@ def graph_neighborshist(graph):
             if vertex2 < vertex1:
                 vals.append(num_common_neighbors(graph, vertex1, vertex2))
     plt.hist(vals, bins=range(min(vals), max(vals) + 1, 1))
-    plt.title('Common neighbors')
-    plt.xlabel('Number of neighbors')
-    plt.ylabel('frequency')
-    plt.show() 
+    plt.title('Common Neighbors')
+    plt.xlabel('Number of Neighbors')
+    plt.ylabel('Frequency')
+    plt.show()
                 
 
 # gives 2d visualization of vertices to number of neighbors
@@ -96,8 +96,3 @@ def common_neighbors_alg(graph):
         i += 1
     return colored_graph
 
-
-new_graph = random_graph.randomg_npk(100, 0.1, 3)
-# graph_common_neighbors(new_graph)
-graph_neighborshist(new_graph)
-common_neighbors_alg(new_graph).drawGraph()
