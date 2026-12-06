@@ -49,6 +49,44 @@ class Graph:
     def get_neighbors(self, vertex):
         return self.adjacency_list.get(vertex, [])
 
+    # check if a set of vertices is independent (no two vertices are adjacent)
+    def is_independent_set(self, vertices):
+        vertex_set = set(vertices)
+
+        for vertex in vertex_set:
+            for neighbor in self.adjacency_list[vertex]:
+                if neighbor in vertex_set:
+                    return False
+
+        return True
+
+    # counts the number of simple paths of a given length starting from a specific vertex
+    def count_simple_paths_from(self, start_vertex, length):
+        path_counts = {}
+
+        visited = {start_vertex}
+
+        def dfs(current_vertex, remaining_length):
+
+            if remaining_length == 0:
+                path_counts[current_vertex] = (
+                    path_counts.get(current_vertex, 0) + 1
+                )
+                return
+
+            for neighbor in self.adjacency_list[current_vertex]:
+
+                if neighbor not in visited:
+                    visited.add(neighbor)
+
+                    dfs(neighbor, remaining_length - 1)
+
+                    visited.remove(neighbor)
+
+        dfs(start_vertex, length)
+
+        return path_counts
+
     # gets the graph in networkx format
     def get_networkx_graph(self):
         G = nx.Graph()
