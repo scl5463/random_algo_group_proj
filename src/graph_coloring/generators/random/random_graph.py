@@ -15,7 +15,7 @@ def randomg_npk(n, p, k):
 
     edgeList = []
     # loop through all possible edges
-    for v1 in tqdm(range(n)):
+    for v1 in range(n):
         for v2 in range(n):
             if (v1 < v2) and vertex_colors[v1] != vertex_colors[v2]:
                 # include edge with probability p
