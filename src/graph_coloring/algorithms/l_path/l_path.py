@@ -45,6 +45,7 @@ def l_path(graph, number_of_nodes, number_of_colors):
 
     expected_number_of_paths = (Decimal(str(p_hat)) ** Decimal(l)) * Decimal(n_minus_2_l_minus_1) * Decimal(str(pr_same_b_l))
 
+    # Note that n = 1 never reaches here because it will get timed out in the while loop above. So we can safely take log(n) here.
     K = expected_number_of_paths / Decimal(str(math.log(number_of_nodes)))
 
     # Running the coloring algorithm:
