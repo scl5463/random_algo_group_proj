@@ -45,10 +45,57 @@ class Graph:
 
     def is_colored(self):
         return all(color is not None for color in self.vertex_colors.values())
+    
+    def valid_coloring(self, k:int) -> bool:
+        """
+        Check that the graph has a valid coloring of k colors
+        """
+
+       # every vertex must be colored
+        if not self.is_colored():
+            return False
+
+        # at most k distinct colors
+        if len(set(self.vertex_colors.values())) > k:
+            return False
+
+        # no edge has both endpoints the same color
+        if any(self.get_vertex_color(u) == self.get_vertex_color(v) for u, v in self.edges): 
+            return False
+        return True
 
     def get_neighbors(self, vertex):
         return self.adjacency_list.get(vertex, [])
 
+    def get_neighbors_subset(self,vertex_set):
+        """
+        Neighborhood N(S) of a set of vertices S: the union of the
+        neighborhoods of every vertex in S (open neighborhood, as in
+        Blum & Spencer, Section 2).
+
+        Args:
+            vertex_set (iterable): vertices S
+        Returns:
+            set: all vertices adjacent to at least one vertex in S
+        """
+        neighbors = set()
+        for v in vertex_set:
+            neighbors.update(self.get_neighbors(v))
+        return neighbors
+
+    def is_independent(self, vertex_set) -> bool:
+        """
+        Check whether a set of vertices is independent: no two vertices
+        in the set are adjacent.
+
+        Args:
+            vertex_set (iterable): vertices to check
+        Returns:
+            bool: True if no edge has both endpoints in vertex_set
+        """
+        vertex_set = set(vertex_set)
+        return not any(u in vertex_set and v in vertex_set for u, v in self.edges)
+    
     # check if a set of vertices is independent (no two vertices are adjacent)
     def is_independent_set(self, vertices):
         vertex_set = set(vertices)
@@ -103,3 +150,60 @@ class Graph:
             node_color=gcol.get_node_colors(G, self.vertex_colors),
         )
         plt.show()
+
+    def two_coloring(self, vertex_subset=None) -> bool:
+        """
+        Check if a 2-coloring exists, using DFS. With vertex_subset given,
+        checks the induced subgraph G|vertex_subset instead: only vertices
+        in the subset are colored, and edges leaving the subset are ignored.
+
+        All colors are cleared first. On success, vertices in the subset
+        (or all vertices) are colored 0/1 in place; on failure, colors are
+        cleared again.
+
+        Args:
+            vertex_subset (iterable, optional): vertices to 2-color.
+                Defaults to all vertices.
+        Returns:
+            bool: True if a 2-coloring was found, False otherwise
+        """
+        # default to the whole graph; use a set for O(1) membership checks
+        if vertex_subset is None:
+            vertex_subset = self.vertices
+        subset = set(vertex_subset)
+
+        # Ensure graph is not colored
+        self.clear_colors()
+
+        frontier = []
+        for v in subset:
+
+            # check if vertex v is uncolored
+            if self.get_vertex_color(v) is None:
+                self.set_vertex_color(v, 0)
+                frontier.append(v)
+
+                # while frontier is not empty
+                while frontier:
+                    u = frontier.pop()
+                    u_color = self.get_vertex_color(u)
+                    for w in self.get_neighbors(u):
+
+                        # ignore edges that leave the subset
+                        if w not in subset:
+                            continue
+
+                        # check if vertex w is uncolored
+                        w_color = self.get_vertex_color(w)
+                        if w_color is None:
+                            self.set_vertex_color(w, u_color ^ 1)
+                            frontier.append(w)
+
+                        # check for conflicting color assignment
+                        # if so clear colors and return false
+                        elif w_color == u_color:
+                            self.clear_colors()
+                            return False
+                        
+        # two coloring was successful
+        return True
