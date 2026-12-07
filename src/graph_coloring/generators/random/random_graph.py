@@ -1,5 +1,6 @@
 import math
 import random
+from tqdm import tqdm
 
 from graph_coloring.graph.graph import Graph
 
@@ -18,7 +19,7 @@ def randomg_npk(n, p, k):
         for v2 in range(n):
             if (v1 < v2) and vertex_colors[v1] != vertex_colors[v2]:
                 # include edge with probability p
-                choice = random.randint(0, 1)
+                choice = random.random()
                 if choice < p:
                     # add edge
                     edgeList.append((v1, v2))
