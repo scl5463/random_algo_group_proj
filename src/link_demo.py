@@ -1,3 +1,7 @@
+import networkx as nx
+import matplotlib.pyplot as plt
+import gcol
+
 from graph_coloring.graph.graph import Graph
 from graph_coloring.generators.semi_random.semi_random_graph import gs_npk
 from graph_coloring.algorithms.link.link import link
@@ -45,23 +49,45 @@ def create_demo_graph() -> Graph:
 
 
 
-def show_coloring(graph, coloring, compare=False):
-    # quick sanity check first
+def show_coloring(graph, coloring):
+    # code for this function is AI-modified to support showing the two graphs side-by-side
     if coloring is None:
         return
 
-    if compare:
-        # compare original to recovered coloring
-        print("Original Coloring...")
-        graph.drawGraph()
+    G = graph.get_networkx_graph()
+    pos = nx.spring_layout(G, seed=1)
+    # Save original coloring
+    original_colors = graph.vertex_colors.copy()
 
-    # always at least show the recovered coloring
-    graph.clear_colors()
-    for vertex, color in coloring.items():
-        graph.set_vertex_color(vertex, color)
+    # Set up side-by-side plots
+    fig, axes = plt.subplots(1, 2, figsize=(14, 6))
 
-    print("Recovered Coloring...")
-    graph.drawGraph()
+    # Draw original coloring
+    nx.draw_networkx(
+        G,
+        pos=pos,
+        ax=axes[0],
+        with_labels=True,
+        node_color=gcol.get_node_colors(G, original_colors),
+        node_size=500
+    )
+    axes[0].set_title("Original Coloring")
+    axes[0].axis("off")
+
+    # Draw recovered coloring
+    nx.draw_networkx(
+        G,
+        pos=pos,
+        ax=axes[1],
+        with_labels=True,
+        node_color=gcol.get_node_colors(G, coloring),
+        node_size=500
+    )
+    axes[1].set_title("Recovered Coloring")
+    axes[1].axis("off")
+
+    plt.tight_layout()
+    plt.show()
 
 
 
@@ -85,7 +111,7 @@ def main():
     k = 3
     graph = create_demo_graph()
     coloring = link(graph, k, print_h=True)
-    show_coloring(graph, coloring, compare=True)
+    show_coloring(graph, coloring)
 
     print("\nExample #2")
     # small semi-randomly generated graph
@@ -104,14 +130,14 @@ def main():
         run_link(n, p, k)
 
     print("\nExample #4")
-    # now let's look at an example with very low success probability
+    # now let's look at an example with low success probability
     # link is likely to fail with 6 color classes and only 100 vertices
     # however we can confirm that the alg attempted a valid coloring
     n = 100
     k = 6
     run_link(n, p, k, detailed_output=True)
     # hang on user input before proceeding to example 5
-    _ = input()
+    _ = input("Proceed to next example?: ")
 
     print("\nExample #5")
     # keep k=6, but try increasing n

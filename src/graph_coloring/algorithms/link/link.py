@@ -29,6 +29,8 @@ def link(graph, k, detailed_output=False, print_h=False):
     # same vertices as G, but edges represent same-color vertex pairs
     H = nx.Graph()
     H.add_nodes_from(vertices)
+    if print_h:
+        print("Constructing inferred graph H...")
 
     # retrieve all neighbors of each vertex
     neighbors = {}
