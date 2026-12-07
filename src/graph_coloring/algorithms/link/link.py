@@ -122,13 +122,5 @@ def link(graph, k, detailed_output=False, print_h=False):
     # for vertex, color in coloring.items():
     #     graph.set_vertex_color(vertex, color)
 
-    # if config print_h is True, display the inferred graph H
-    # if print_h:
-    #     nx.draw_networkx(
-    #         H,
-    #         pos=nx.spring_layout(H, seed=1),
-    #         with_labels=True
-    #     )
-
     # finally, return the coloring
     return coloring
