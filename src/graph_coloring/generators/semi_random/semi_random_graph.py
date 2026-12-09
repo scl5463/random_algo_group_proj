@@ -8,24 +8,30 @@ def gen_graph(n, p, colors, adversary, q):
     rng = random.Random()
     vertices = list(range(n))
     edges = []
-    # for each pair of vertices ( in different color classes ), adversary decide if pair gets
-    # an edge in graph and then chooses to reverse it with
-    # probability p
+    degrees = {vertex: 0 for vertex in vertices}
+    pairs = []
 
     for u in range(n):
         for v in range(u + 1, n):
-            if colors[u] == colors[v]:
-                continue
-            decision = adversary(q)
-            if rng.random() < p:
-                decision = not decision
-            if decision:
-                edges.append((u, v))
+            if colors[u] != colors[v]:
+                pairs.append((u, v))
+    rng.shuffle(pairs)
+    # so that earlier pairs don't get an advantage in the adversary's decision
+
+    for u, v in pairs:
+        decision = adversary(q, u, v, degrees)
+        if rng.random() < p:
+            decision = not decision
+        if decision:
+            edges.append((u, v))
+            degrees[u] += 1
+            degrees[v] += 1
 
     graph = Graph(vertices, edges)
     for vertex in vertices:
         graph.set_vertex_color(vertex, colors[vertex])
     return graph
+
 
 def gsb_npk(n, p, k, C, q=0.5):
     """
@@ -54,7 +60,9 @@ def gsb_npk(n, p, k, C, q=0.5):
     # (epsilon guards float error: 0.1 * 30 = 3.0000000000000004 -> ceil would give 4)
     sizes = [math.ceil(c * n - 1e-9) for c in C]
     if sum(sizes) > n:
-        raise ValueError(f"n = {n} too small to give every class its minimum size {sizes}")
+        raise ValueError(
+            f"n = {n} too small to give every class its minimum size {sizes}"
+        )
 
     # hand out leftover vertices round robin
     leftover = n - sum(sizes)
@@ -67,7 +75,7 @@ def gsb_npk(n, p, k, C, q=0.5):
     colors = {}
     start = 0
     for color, size in enumerate(sizes):
-        for vertex in order[start:start + size]:
+        for vertex in order[start : start + size]:
             colors[vertex] = color
         start += size
 
@@ -88,6 +96,7 @@ def gsb_npk(n, p, k, C, q=0.5):
     for vertex in vertices:
         graph.set_vertex_color(vertex, colors[vertex])
     return graph
+
 
 def gs_npk(n, p, k, q=0.5, colors=None, adversary=probabilistic_man):
     """

@@ -1,7 +1,14 @@
 from collections import Counter
 
-from graph_coloring.adversaries.adversaries import yes_man, no_man
+from graph_coloring.adversaries.adversaries import yes_man, no_man, majority_man
 from graph_coloring.generators.semi_random.semi_random_graph import gs_npk, gs_b_npk
+
+
+def test_adaptive_adversary():
+    def generator(n, p, k):
+        return gs_b_npk(n, p, k, adversary=majority_man)
+
+    test_structure(generator)
 
 
 def test_structure(generator):
@@ -61,8 +68,27 @@ def test_edge_reversal():
     print("Edge reversal tests passed")
 
 
+def test_majority_man():
+    degrees = {0: 8, 1: 6, 2: 2, 3: 0}
+
+    # Average graph degree = 4
+
+    # Pair average = 7, above average
+    assert majority_man(0.5, 0, 1, degrees) is True
+
+    # Pair average = 1, below average
+    assert majority_man(0.5, 2, 3, degrees) is False
+
+    # Pair average = 4, equal to average
+    assert majority_man(1, 0, 3, degrees) is True
+    assert majority_man(0, 0, 3, degrees) is False
+
+    print("majority_man decision test passed")
+
+
 if __name__ == "__main__":
     test_structure(gs_npk)
     test_structure(gs_b_npk)
     test_partitions()
     test_edge_reversal()
+    test_majority_man()
